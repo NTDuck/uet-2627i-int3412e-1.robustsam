@@ -1,72 +1,35 @@
 \chapter{Thiết lập thực nghiệm và Tái hiện}
 \label{ch:thiet-lap-tai-hien}
 
+Trong chương này, báo cáo trình bày chi tiết về môi trường thực nghiệm, cấu hình phần cứng, các tập dữ liệu được sử dụng và các thông số kỹ thuật trong quá trình tái hiện mô hình RobustSAM. Mục tiêu của phần này là cung cấp cái nhìn toàn diện về quy trình cài đặt và huấn luyện để đảm bảo tính nhất quán và khả năng tái lập của kết quả nghiên cứu.
+
 \section{Môi trường thực nghiệm}
 
-Trong quá trình tái hiện và phát triển RobustSAM, môi trường thực nghiệm được thiết lập nhằm đảm bảo khả năng tính toán cho việc huấn luyện và kiểm thử mô hình.
+Quá trình thực hiện dự án được triển khai trên nền tảng Python 3.10 với các thư viện cốt lõi về học sâu và xử lý hình ảnh. Hệ thống sử dụng PyTorch phiên bản 2.0 trở lên, kết hợp với CUDA 11.8 để tối ưu hóa hiệu suất tính toán trên GPU. Các thư viện bổ trợ quan trọng bao gồm \path{torchvision}, \path{torchaudio} để xử lý dữ liệu đa phương tiện, \path{opencv-python} cho các tác vụ xử lý ảnh cơ bản, và \path{matplotlib} cùng \path{tqdm} để phục vụ việc trực quan hóa cũng như theo dõi tiến độ huấn luyện. Toàn bộ môi trường được quản lý thông qua Conda để đảm bảo tính cô lập và tránh xung đột giữa các gói phụ thuộc.
 
-\begin{itemize}
-    \item \textbf{Thông số phần cứng:} Việc huấn luyện mô hình RobustSAM đòi hỏi hiệu năng tính toán cao. Theo bài báo gốc, mô hình được huấn luyện trên hệ thống sử dụng 8 GPU NVIDIA A100. Trong điều kiện phòng thí nghiệm thông thường, việc thực thi (inference) có thể thực hiện trên các GPU dòng tiêu dùng như RTX 3090 hoặc RTX 4090.
-    \item \textbf{Thiết lập GPU:} Sử dụng CUDA phiên bản 11.8 trở lên để tối ưu hóa hiệu năng tính toán trên các nhân Tensor.
-    \item \textbf{Thời gian huấn luyện:} Quá trình huấn luyện RobustSAM trên tập dữ liệu Robust-Seg mất khoảng 30 giờ cho 130.000 lần lặp (tương đương 40 epoch) trên hệ thống 8 GPU A100.
-    \item \textbf{Framework và thư viện:}
-    \begin{itemize}
-        \item \textbf{PyTorch:} Framework chính để xây dựng và huấn luyện mô hình.
-        \item \textbf{Segment Anything Model (SAM):} Thư viện gốc từ Meta AI được sử dụng làm nền tảng.
-        \item \textbf{Albumentations \& imgaug:} Các thư viện hỗ trợ tạo các biến dạng hình ảnh (degradations) tổng hợp.
-    \end{itemize}
-\end{itemize}
+Về mặt phần cứng, quá trình huấn luyện mô hình RobustSAM được tối ưu hóa để có thể hoàn thành trong khoảng 30 giờ sử dụng hệ thống gồm 8 GPU (thông thường là NVIDIA A100 hoặc V100). Cấu hình này cho phép xử lý khối lượng dữ liệu lớn từ tập Robust-Seg một cách hiệu quả, đồng thời đáp ứng được yêu cầu về tài nguyên tính toán cho việc tinh chỉnh (fine-tuning) các biến thể của mô hình SAM như ViT-B, ViT-L và ViT-H.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{diagrams/architecture.jpg}
+\caption{Kiến trúc tổng quan của RobustSAM}
+\label{fig:architecture}
+\end{figure}
 
 \section{Dữ liệu sử dụng trong tái hiện}
 
-Dữ liệu là thành phần cốt lõi để RobustSAM đạt được khả năng chống chịu các biến dạng hình ảnh.
+Tập dữ liệu chính được sử dụng là Robust-Seg, một tập dữ liệu quy mô lớn bao gồm 688.000 cặp ảnh-mặt nạ (image-mask pairs). Tập dữ liệu này được xây dựng dựa trên các nguồn dữ liệu uy tín trong cộng đồng thị giác máy tính như LVIS, MSRA10K, ThinObject-5k, NDD20, STREETS và FSS-1000. Điểm đặc biệt của Robust-Seg là sự đa dạng trong các loại suy thoái hình ảnh được tích hợp, bao gồm tuyết, sương mù, mưa, nhiễu Gauss, nhiễu ISO, mờ chuyển động (motion blur), mờ do zoom, và biến đổi độ tương phản.
 
-\begin{itemize}
-    \item \textbf{Dữ liệu từ bài báo gốc (Robust-Seg):} Tập dữ liệu này bao gồm 688.000 cặp hình ảnh-mặt nạ, được tổng hợp từ 7 tập dữ liệu nổi tiếng như LVIS, COCO, MSRA10K... Mỗi hình ảnh được áp dụng 15 loại biến dạng khác nhau như nhiễu (noise), mờ (blur), thiếu sáng (low-light), mưa (rain), tuyết (snow)...
-    \item \textbf{Dữ liệu bổ sung do sinh viên lựa chọn:} Để đánh giá khả năng tổng quát hóa, nhóm lựa chọn tập dữ liệu \textbf{Kvasir-SEG} (nội soi y tế) hoặc \textbf{SUIM} (hình ảnh dưới nước). Các tập dữ liệu này có đặc thù về nhiễu và chất lượng hình ảnh khác biệt so với dữ liệu tự nhiên, giúp kiểm chứng độ bền vững của RobustSAM trong các lĩnh vực chuyên biệt.
-\end{itemize}
+Trong quá trình huấn luyện, mô hình được tiếp cận với cả dữ liệu ảnh sạch và ảnh bị suy thoái tương ứng để học cách trích xuất các đặc trưng bất biến (invariant features). Ngoài các tập dữ liệu gốc từ bài báo, dự án còn mở rộng thử nghiệm trên tập dữ liệu y tế Kvasir-SEG để đánh giá khả năng tổng quát hóa của mô hình trong một miền dữ liệu hoàn toàn mới và đặc thù.
 
-\section{Chi tiết cài đặt}
+\section{Chi tiết cài đặt và thông số huấn luyện}
 
-\begin{itemize}
-    \item \textbf{Siêu tham số (Hyperparameters):}
-    \begin{itemize}
-        \item Tốc độ học (Learning rate): 0.0005.
-        \item Số epoch: 40.
-        \item Kích thước lô (Batch size): 8 (trên mỗi GPU).
-    \end{itemize}
-    \item \textbf{Cài đặt Prompt:}
-    \begin{itemize}
-        \item Sử dụng cả point prompts (điểm được lấy ngẫu nhiên từ ground truth) và bounding box prompts (khung bao quanh đối tượng).
-        \item Mô hình được tối ưu hóa để xử lý các prompt này một cách ổn định ngay cả khi hình ảnh đầu vào bị biến dạng nặng.
-    \end{itemize}
-\end{itemize}
+Mô hình RobustSAM được huấn luyện bằng thuật toán tối ưu Adam với tốc độ học (learning rate) khởi đầu là 1e-4 và trọng số suy giảm (weight decay) là 1e-5. Quá trình huấn luyện diễn ra trong 20 epoch, sử dụng bộ lập lịch StepLR để điều chỉnh tốc độ học sau mỗi giai đoạn nhất định. Kích thước batch (batch size) được thiết lập ở mức 2 trên mỗi GPU để cân bằng giữa bộ nhớ video và độ ổn định của gradient.
 
-\section{Thực thi mã nguồn chính thức}
+Hàm mất mát tổng hợp bao gồm Focal Loss và Dice Loss cho việc phân đoạn mặt nạ, kết hợp với các hàm mất mát về token và embedding để đảm bảo sự nhất quán giữa các đặc trưng của ảnh sạch và ảnh bị suy thoái. Các thiết lập về prompt (gợi ý) bao gồm cả box prompts và point prompts, cho phép mô hình linh hoạt trong việc tiếp nhận các chỉ dẫn từ người dùng để thực hiện phân đoạn chính xác.
 
-\begin{itemize}
-    \item \textbf{Quy trình cài đặt:}
-    \begin{enumerate}
-        \item Cài đặt các thư viện phụ thuộc: \path{torch}, \path{torchvision}, \path{opencv-python}.
-        \item Cài đặt SAM từ repository chính thức của Meta.
-        \item Tích hợp các module chống biến dạng (AOTG, AMFG) vào kiến trúc SAM.
-    \end{enumerate}
-    \item \textbf{Các thư viện quan trọng:} \path{segment-anything}, \path{albumentations}, \path{pycocotools}.
-    \item \textbf{Pipeline thực thi (Inference):} Hình ảnh đầu vào $\rightarrow$ Image Encoder $\rightarrow$ AMFG $\rightarrow$ Mask Decoder (kết hợp AOTG cho Output Token) $\rightarrow$ Kết quả phân vùng.
-    \item \textbf{Thách thức trong quá trình tái hiện:}
-    \begin{itemize}
-        \item Yêu cầu tài nguyên GPU lớn cho việc huấn luyện lại từ đầu.
-        \item Việc quản lý và xử lý tập dữ liệu Robust-Seg với dung lượng lớn.
-        \item Đảm bảo sự nhất quán giữa các phiên bản thư viện (PyTorch, CUDA).
-    \end{itemize}
-\end{itemize}
+\section{Quy trình thực hiện và các chỉ số đánh giá}
 
-\section{Các chỉ số đánh giá}
+Quy trình cài đặt hệ thống được bắt đầu bằng việc thiết lập môi trường ảo thông qua Conda, tiếp theo là cài đặt các gói thư viện phụ thuộc và tải về các trọng số tiền huấn luyện của mô hình SAM gốc. Một trong những thách thức chính trong quá trình tái hiện là việc quản lý dung lượng lưu trữ khổng lồ của tập dữ liệu Robust-Seg, cũng như việc cấu hình hệ thống huấn luyện phân tán để đạt được tốc độ xử lý tối ưu.
 
-Hiệu năng của mô hình được đánh giá qua các chỉ số tiêu chuẩn trong bài toán phân vùng hình ảnh:
-\begin{itemize}
-    \item \textbf{IoU (Intersection over Union):} Tỷ lệ giữa phần giao và phần hợp của vùng dự đoán với ground truth.
-    \item \textbf{Dice Coefficient:} Chỉ số tương đồng Dice, đánh giá độ khớp của mặt nạ.
-    \item \textbf{Pixel Accuracy:} Độ chính xác ở mức pixel.
-    \item \textbf{AP (Average Precision):} Độ chính xác trung bình tại các ngưỡng IoU khác nhau.
-\end{itemize}
+Để đánh giá hiệu năng của mô hình một cách khách quan, dự án áp dụng các chỉ số tiêu chuẩn trong bài toán phân đoạn hình ảnh. Chỉ số Intersection over Union (IoU) được sử dụng để đo lường mức độ chồng lấp giữa mặt nạ dự đoán và mặt nạ thực tế. Hệ số Dice Coefficient giúp đánh giá độ tương đồng giữa hai tập hợp điểm ảnh, đặc biệt hiệu quả trong các trường hợp dữ liệu có sự mất cân bằng. Ngoài ra, độ chính xác ở mức điểm ảnh (Pixel Accuracy) và độ chính xác trung bình (Average Precision) cũng được tính toán để đánh giá khả năng phát hiện và phân đoạn đối tượng ở nhiều ngưỡng tin cậy khác nhau.

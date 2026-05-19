@@ -1,0 +1,11 @@
+---
+description: Guidelines for maintaining a clean report directory by removing unused assets.
+globs: report/**/*
+---
+
+# Report Redundancy Guidelines
+
+- **Asset Integrity:** All files within `report/assets/` and `report/diagrams/` MUST be explicitly referenced in at least one `.tex` or `.md` file in the `report/` directory.
+- **Cleanup Mandate:** Any image, diagram, or asset file that is not used/referenced MUST be removed to minimize package size and maintain workspace hygiene.
+- **Reference Check:** Before deleting a file, perform a recursive search (e.g., `grep`) across all text files in `report/` to ensure no active references exist.
+- **Placeholder Management:** Ensure that placeholder files (e.g., `sections/*_placeholder.tex`) are either filled with content or removed if they are redundant with the new 8-chapter structure.

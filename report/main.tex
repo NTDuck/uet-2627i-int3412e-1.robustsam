@@ -101,32 +101,37 @@ Báo cáo này trình bày quá trình tái hiện và đánh giá mô hình Rob
 
 \tableofcontents
 \newpage
+\listfigurename
+\addcontentsline{toc}{chapter}{\listfigurename}
 \listoffigures
 \newpage
+\listtablename
+\addcontentsline{toc}{chapter}{\listtablename}
 \listoftables
 \newpage
 
 \pagenumbering{arabic}
 
-\chapter{Đặt vấn đề}
+\chapter{Giới thiệu}
 \label{ch:introduction}
-\input{sections/intro_placeholder.tex}
 
-\chapter{Tổng quan về SAM và RobustSAM}
-\label{ch:overview}
-\input{sections/overview_placeholder.tex}
+\chapter{Các nghiên cứu liên quan và Cơ sở lý thuyết}
+\label{ch:related-work}
 
-\chapter{Kiến trúc mô hình}
-\label{ch:architecture}
-\input{sections/architecture_placeholder.tex}
+\chapter{Vấn đề, Động lực và Phương pháp đề xuất}
+\label{ch:methodology}
 
 \input{tex/section4.tex}
+
 \input{tex/section5.tex}
+
 \input{tex/section6.tex}
+
+\chapter{Tư duy phản biện và Thảo luận}
+\label{ch:discussion}
 
 \chapter{Kết luận}
 \label{ch:conclusion}
-Dự án đã thành công trong việc tái hiện các kết quả chính của RobustSAM và chứng minh được khả năng ứng dụng của mô hình trong các lĩnh vực chuyên biệt như y tế. Hướng phát triển tương lai bao gồm việc tối ưu hóa tốc độ thực thi và thử nghiệm các kiến trúc backbone nhẹ hơn.
 
 \begin{thebibliography}{99}
 \bibitem{robustsam} Wei-Ting Chen et al. "RobustSAM: Segment Anything Robustly on Degraded Images", CVPR 2024.

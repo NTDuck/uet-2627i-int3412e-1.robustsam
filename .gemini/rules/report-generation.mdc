@@ -1,18 +1,35 @@
 ---
-description: Guidelines for generating the project report in Markdown and LaTeX.
+description: Guidelines for generating the RobustSAM project report in Markdown and LaTeX.
 globs: report/*.md, report/*.tex
 ---
 
 # Report Generation Guidelines
 
-- **Style:** Follow the language, style, and format of the provided `template/main.tex`.
-- **Language:** The report should be in Vietnamese (as per the template) or English as requested. The template provided is in Vietnamese.
-- **Process:**
-  1. Draft the report sections in Markdown (`report/sections/`).
-  2. Sync Markdown content with LaTeX files (`report/tex/`).
-  3. Ensure all figures and tables are correctly referenced in both formats.
-- **Content:**
-  - Section 4: Experimental Setup and Reproduction (2 pages).
-  - Section 5: Experimental Results (2 pages).
-  - Section 6: Contribution and Extended Experiments (2 pages).
-- **Metadata:** Include Group 7 details, Students, Course, and Lecturer as specified in the [SPECS].
+- **Structure:** The report MUST strictly follow the 8-chapter skeleton:
+  1. Giới thiệu
+  2. Các nghiên cứu liên quan và Cơ sở lý thuyết
+  3. Vấn đề, Động lực và Phương pháp đề xuất
+  4. Thiết lập thực nghiệm và Tái hiện (Full content)
+  5. Kết quả thực nghiệm (Full content)
+  6. Đóng góp và Thử nghiệm mở rộng (Full content)
+  7. Tư duy phản biện và Thảo luận
+  8. Kết luận
+
+- **Language & Style:** 
+  - The report MUST be written in Vietnamese (Tiếng Việt).
+  - Mimic the academic tone and formatting of `template/main.tex`.
+  - Avoid bullet points as much as possible; use cohesive paragraphs and sub-sections instead.
+  - Maintain the same writing style as found in `template/main.tex`.
+
+- **Content Scope:**
+  - Full content is required ONLY for Chapters 4, 5, and 6.
+  - For Chapters 1, 2, 3, 7, and 8, provide ONLY the chapter title without any content.
+
+- **Visuals:** 
+  - Ensure all corresponding graphs, tables, and figures from the original paper and experiments are correctly placed and referenced.
+  - Use `\begin{figure}` and `\begin{table}` environments in LaTeX when converting.
+  - Supporting figures/tables must be present to justify the content.
+
+- **Technical Consistency:** 
+  - All metrics (IoU, Dice, PA, AP) and hyperparameters must match the original paper's reproduction results and codebase.
+  - Ensure the correctness of content against the original paper.

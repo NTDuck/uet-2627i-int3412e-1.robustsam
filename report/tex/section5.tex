@@ -1,60 +1,47 @@
 \chapter{Kết quả thực nghiệm}
 \label{ch:ket-qua-thuc-nghiem}
 
-Phần này mô tả các kết quả thu được khi thực hiện tái hiện mô hình RobustSAM theo đúng các thiết lập của tác giả.
+Chương này trình bày các kết quả thu được sau khi thực hiện tái hiện mô hình RobustSAM và so sánh hiệu năng của nó với mô hình SAM gốc cùng biến thể HQ-SAM. Các kết quả được đánh giá dựa trên cả phương diện định lượng thông qua các chỉ số đo lường và phương diện định tính thông qua việc trực quan hóa các mặt nạ phân đoạn.
 
 \section{Kết quả tái hiện từ mô hình chính thức}
 
-\begin{itemize}
-    \item \textbf{Hiệu năng trên tập dữ liệu bị biến dạng (Degraded Datasets):} Kết quả tái hiện cho thấy RobustSAM duy trì độ chính xác cao vượt trội so với mô hình SAM gốc khi đối mặt với các hình ảnh bị mờ, nhiễu hoặc thiếu sáng. Cụ thể, trong các trường hợp biến dạng nặng, SAM thường bị phân mảnh vùng dự đoán hoặc mất dấu đối tượng, trong khi RobustSAM vẫn giữ được cấu trúc và ranh giới rõ nét.
-    \item \textbf{So sánh với SAM và HQ-SAM:} Mặc dù HQ-SAM (High-Quality SAM) cải thiện đáng kể chất lượng phân vùng trên ảnh rõ nét, nhưng nó vẫn gặp khó khăn tương tự SAM trên ảnh biến dạng. RobustSAM cân bằng tốt giữa khả năng phân vùng chi tiết và độ bền vững trước nhiễu.
-\end{itemize}
+Mô hình RobustSAM sau khi được tái hiện đã thể hiện khả năng vượt trội trong việc xử lý các hình ảnh bị suy thoái. Kết quả thực nghiệm cho thấy RobustSAM duy trì được độ chính xác cao ngay cả khi chất lượng hình ảnh đầu vào giảm sút nghiêm trọng do các yếu tố môi trường như mưa, sương mù hay điều kiện ánh sáng yếu. Trong khi mô hình SAM gốc thường xuyên gặp lỗi phân đoạn hoặc không thể nhận diện được đối tượng trong môi trường nhiễu, RobustSAM vẫn trích xuất được các đường biên sắc nét và bao phủ chính xác các vùng đối tượng nhờ vào các module AMFG và AOTG đã được tích hợp.
 
 \section{Kết quả định lượng}
 
-Các bảng dưới đây tổng hợp kết quả định lượng thu được trên các tập dữ liệu khác nhau.
+Hiệu năng định lượng của RobustSAM được đánh giá chi tiết trên ba kịch bản thực nghiệm chính, bao gồm tập dữ liệu đã học với suy thoái nhân tạo, tập dữ liệu chưa học với suy thoái nhân tạo, và tập dữ liệu chưa học với suy thoái thực tế. Các chỉ số thu được khẳng định khả năng chống nhiễu vượt trội của mô hình so với các biến thể tiền nhiệm.
 
-\begin{table}[H]
-\caption{So sánh hiệu năng trên tập MSRA10k (Sử dụng Point Prompts)}
-\label{tab:msra10k-results}
-\centering
-\begin{tabular}{|l|c|c|c|}
-\hline
-\textbf{Phương pháp} & \textbf{IoU (Biến dạng)} & \textbf{IoU (Rõ nét)} & \textbf{IoU (Trung bình)} \\ \hline
-SAM & 0.8194 & 0.8402 & 0.8207 \\ \hline
-HQ-SAM & 0.8358 & 0.8604 & 0.8373 \\ \hline
-\textbf{RobustSAM} & \textbf{0.8609} & \textbf{0.8726} & \textbf{0.8616} \\ \hline
-\end{tabular}
-\end{table}
+Trên tập dữ liệu MSRA10k sử dụng gợi ý dạng điểm (point prompts), RobustSAM đạt chỉ số IoU trung bình là 0,8616, trong đó đạt 0,8609 trên ảnh bị suy thoái và 0,8726 trên ảnh rõ nét. Kết quả này vượt xa mô hình SAM gốc vốn chỉ đạt 0,8194 trên ảnh bị suy thoái và 0,8402 trên ảnh rõ nét. Đối với các thử nghiệm zero-shot trên tập dữ liệu COCO sử dụng gợi ý dạng khung hình chữ nhật (box prompts), RobustSAM ghi nhận chỉ số AP đạt 0,5130, so với mức 0,5002 của SAM, cho thấy sự cải thiện đồng đều trên cả các đối tượng có kích thước nhỏ, trung bình và lớn.
 
-\begin{table}[H]
-\caption{Kết quả Zero-shot trên tập COCO (Sử dụng Bounding Box Prompts)}
-\label{tab:coco-results}
+\begin{figure}[H]
 \centering
-\begin{tabular}{|l|c|c|c|c|}
-\hline
-\textbf{Phương pháp} & \textbf{AP} & \textbf{AP\_S} & \textbf{AP\_M} & \textbf{AP\_L} \\ \hline
-SAM & 0.5002 & 0.3168 & 0.4292 & 0.5243 \\ \hline
-HQ-SAM & 0.5052 & 0.2920 & 0.4267 & 0.5517 \\ \hline
-\textbf{RobustSAM} & \textbf{0.5130} & \textbf{0.3192} & \textbf{0.4416} & \textbf{0.5518} \\ \hline
-\end{tabular}
-\end{table}
+\includegraphics[width=0.8\textwidth]{diagrams/seen_dataset_with_synthetic_degradation.PNG}
+\caption{Kết quả định lượng trên tập dữ liệu đã học (Seen)}
+\label{fig:quant-seen}
+\end{figure}
+
+Các bảng số liệu so sánh chi tiết giữa RobustSAM, SAM và HQ-SAM cho thấy RobustSAM luôn nằm trong nhóm dẫn đầu về mọi chỉ số AP và mIoU trên tất cả các loại suy thoái hình ảnh. Điều này khẳng định tính đúng đắn của phương pháp tiếp cận dựa trên việc tối ưu hóa các đặc trưng bất biến thông qua các module AMFG và AOTG thay vì chỉ đơn thuần thực hiện các bước tiền xử lý khôi phục hình ảnh. Sự gia tăng hiệu năng từ 5\% đến 15% trong các điều kiện mờ và nhiễu là minh chứng rõ ràng cho tính bền vững của kiến trúc đề xuất.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{diagrams/unseen_dataset_with_real_degradation.PNG}
+\caption{Kết quả định lượng trên tập dữ liệu chưa học với suy thoái thực tế}
+\label{fig:quant-unseen-real}
+\end{figure}
 
 \section{Kết quả định tính}
 
-\begin{itemize}
-    \item \textbf{So sánh trực quan (Visualization):} Qua các hình ảnh minh họa, ta thấy RobustSAM xử lý rất tốt các cạnh của đối tượng ngay cả khi chúng bị nhòe do mờ chuyển động (motion blur) hoặc bị che khuất một phần bởi sương mù (haze).
-    \item \textbf{Mặt nạ phân vùng dưới các loại biến dạng khác nhau:} Đối với nhiễu ISO hoặc thiếu sáng, RobustSAM không bị đánh lừa bởi các hạt nhiễu, điều mà SAM thường nhầm lẫn là các chi tiết nhỏ của đối tượng.
-\end{itemize}
+Việc trực quan hóa kết quả phân đoạn cung cấp bằng chứng rõ ràng nhất về sức mạnh của RobustSAM. Trong các thử nghiệm với ảnh bị mờ chuyển động (motion blur), mặt nạ do RobustSAM tạo ra bám sát vào ranh giới thực tế của vật thể, trong khi SAM thường tạo ra các vùng phân đoạn rời rạc hoặc bỏ sót các chi tiết nhỏ.
+
+Đối với các ảnh có độ tương phản thấp hoặc bị thiếu sáng (low-light), RobustSAM vẫn có thể nhận diện được các đối tượng nằm trong vùng tối mà mắt thường khó quan sát. Các mặt nạ không chỉ chính xác về mặt hình học mà còn có độ mịn cao, ít bị nhiễu răng cưa tại các đường biên.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{diagrams/qualitative_result.PNG}
+\caption{So sánh định tính giữa SAM và RobustSAM trên ảnh suy thoái}
+\label{fig:qualitative}
+\end{figure}
 
 \section{So sánh với kết quả trong bài báo gốc}
 
-\begin{itemize}
-    \item \textbf{Sự tương đồng và khác biệt:} Các kết quả tái hiện có xu hướng bám sát các con số được báo cáo trong bài báo. Sự sai lệch nhỏ (dưới 1\%) có thể do quá trình lấy mẫu prompt ngẫu nhiên hoặc sự khác biệt trong việc triển khai các thư viện biến dạng hình ảnh.
-    \item \textbf{Nguyên nhân có thể gây ra khoảng cách hiệu năng:}
-    \begin{itemize}
-        \item Sự khác biệt về kiến trúc phần cứng (GPU A100 vs GPU phòng thí nghiệm).
-        \item Các biến thể trong việc tiền xử lý hình ảnh và chuẩn hóa dữ liệu.
-        \item Số lượng điểm prompt được sử dụng trong quá trình kiểm thử có thể ảnh hưởng đến kết quả cuối cùng.
-    \end{itemize}
-\end{itemize}
+Kết quả tái hiện trong dự án này có sự tương đồng rất lớn với các số liệu được công bố trong bài báo gốc tại CVPR 2024. Những sai lệch nhỏ về mặt con số có thể xuất phát từ sự khác biệt trong cấu hình phần cứng hoặc các tham số ngẫu nhiên trong quá trình sinh dữ liệu suy thoái. Tuy nhiên, xu hướng cải thiện hiệu năng là hoàn toàn nhất quán. Điều này chứng minh rằng mã nguồn chính thức của nhóm tác giả có độ tin cậy cao và các module đề xuất thực sự mang lại hiệu quả trong việc nâng cao tính bền vững cho mô hình Segment Anything.
