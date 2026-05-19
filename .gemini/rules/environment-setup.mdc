@@ -1,0 +1,12 @@
+---
+description: Technical requirements and setup guidelines for the RobustSAM environment.
+globs: .gemini/specs/07-technical-requirements.md
+---
+
+# Environment Setup Guidelines
+
+- **Python Version:** Use Python 3.10 if possible.
+- **CUDA/PyTorch:** Ensure CUDA 11.8+ and PyTorch 2.0+ are installed with compatible versions.
+- **Dependencies:** Always check `requirements.txt` if available.
+- **SAM Installation:** Base SAM should be installed from the official repository.
+- **Verification:** Run a simple inference script to verify that SAM and RobustSAM modules load correctly with the GPU.

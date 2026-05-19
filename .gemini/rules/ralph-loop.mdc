@@ -1,0 +1,28 @@
+---
+description: MANDATORY instructions for the R.A.L.P.H. autonomous development loop. MUST be followed for every request.
+globs: **/*
+---
+
+# R.A.L.P.H. Loop Guidelines
+
+The agent MUST operate in a continuous, autonomous loop following the R.A.L.P.H. methodology for EVERY request:
+
+## Mandatory Setup (P)
+- **Persistent Plan:** Every workspace MUST have a `.gemini/plan.md` file.
+- **Initial Research:** Before any action, search the codebase to establish current state.
+- **Backpressure Ready:** Ensure validation scripts (tests/lint/compile) are identified or created.
+
+## Core Loop Components
+- **R - Research (Search & Verify):** NEVER assume a feature is missing or a change is needed without searching. Use `grep_search` or `codebase_investigator`.
+- **A - Allocate (Context Management):** Delegate complex tasks to sub-agents (`codebase_investigator`, `generalist`) to keep the primary context window clean and avoid "autoregressive failure."
+- **L - Loop (One Task per Cycle):** Focus on exactly ONE prioritized item from the plan per iteration.
+- **P - Plan (State Management):** Update `.gemini/plan.md` at the start (review) and end (update) of every loop.
+- **H - Hard Backpressure (Validation):** EVERY task is incomplete until it passes automated validation (compilers, type checkers, unit tests).
+
+## Workflow Execution
+1. **P:** Read `.gemini/plan.md` to pick the next single task.
+2. **R:** Research the specific task area to ensure no duplicate work.
+3. **A:** Allocate work if it involves heavy processing or wide-scale changes.
+4. **L:** Execute the change (code, doc, test).
+5. **H:** Run the "Hard Backpressure" (e.g., `./run_in_env.sh python -m unittest`).
+6. **Update:** Update the plan and commit changes (if successful and requested).

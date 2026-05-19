@@ -1,0 +1,18 @@
+---
+description: Guidelines for generating the project report in Markdown and LaTeX.
+globs: report/*.md, report/*.tex
+---
+
+# Report Generation Guidelines
+
+- **Style:** Follow the language, style, and format of the provided `template/main.tex`.
+- **Language:** The report should be in Vietnamese (as per the template) or English as requested. The template provided is in Vietnamese.
+- **Process:**
+  1. Draft the report sections in Markdown (`report/sections/`).
+  2. Sync Markdown content with LaTeX files (`report/tex/`).
+  3. Ensure all figures and tables are correctly referenced in both formats.
+- **Content:**
+  - Section 4: Experimental Setup and Reproduction (2 pages).
+  - Section 5: Experimental Results (2 pages).
+  - Section 6: Contribution and Extended Experiments (2 pages).
+- **Metadata:** Include Group 7 details, Students, Course, and Lecturer as specified in the [SPECS].

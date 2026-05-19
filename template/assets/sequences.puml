@@ -1,0 +1,432 @@
+@startuml Auth_Sequence
+actor "Người dùng" as User
+participant "UI" as UI
+participant "SignInViewModel" as SignInVM
+participant "AppAuthViewModel" as AppAuthVM
+participant "AuthRepository" as AuthRepository
+participant "API" as API
+participant "TokenCipher" as TokenCipher
+database "AuthSessionDao" as AuthSessionDao
+participant "Websocket" as Websocket
+participant "PushNotificationCoordinator" as PushCoord
+
+User -> UI: Nhập username/email và password
+UI -> SignInVM: signIn()
+SignInVM -> AuthRepository: signIn(identifier, password)
+AuthRepository -> API: POST /signin
+API --> AuthRepository: 200 OK(session, access_token, refresh_token)
+
+AuthRepository -> TokenCipher: encrypt(access_token, refresh_token)
+AuthRepository -> AuthSessionDao: replace(encrypted session)
+AuthSessionDao --> AuthRepository: stored
+AuthRepository --> SignInVM: Success(AuthSession)
+
+SignInVM --> UI: isSignedIn = true
+UI -> AppAuthVM: onSignedIn()
+UI -> UI: Điều hướng Main/0
+
+UI -> Websocket: connect()
+opt notification permission granted
+    UI -> PushCoord: preparePushToken()
+    UI -> PushCoord: registerStoredDeviceIfAuthenticated()
+end
+@enduml
+
+@startuml Generic_List_Sequence
+actor "Người dùng" as User
+participant "Giao diện (Compose UI)" as UI
+participant "ViewModel" as VM
+participant "Repository" as Repo
+participant "API / Backend" as API
+
+User -> UI: Mở màn hình danh sách
+UI -> VM: refresh()
+VM -> VM: isLoading = true, error = null
+UI <-- VM: State updated
+UI -> UI: Hiển thị Loading
+
+VM -> Repo: getItems(limit, cursor = null, sort/filter)
+Repo -> API: GET /feature-endpoint?limit=...&cursor=...
+API --> Repo: 200 OK(items, next_cursor)
+Repo --> VM: Success(page)
+
+VM -> VM: items = page.items\nnextCursor = page.next_cursor\nhasReachedEnd = nextCursor == null\nisLoading = false
+UI <-- VM: Observes state
+UI -> UI: Render danh sách
+
+User -> UI: Cuộn gần cuối danh sách
+UI -> VM: loadNextPage()
+
+alt nextCursor != null and not already loading
+    VM -> VM: isFetchingNextPage = true
+    VM -> Repo: getItems(limit, cursor = nextCursor)
+    Repo -> API: GET /feature-endpoint?cursor=nextCursor
+    API --> Repo: 200 OK(new_items, next_cursor)
+    Repo --> VM: Success(page)
+    VM -> VM: append + distinctBy(id)\nupdate nextCursor/hasReachedEnd
+    UI <-- VM: Observes state
+    UI -> UI: Append items
+else no more data or request in flight
+    VM -> VM: Ignore request
+end
+
+alt API error
+    Repo --> VM: Failure(message)
+    VM -> VM: errorMessage = message\nstop loading
+    UI <-- VM: Observes state
+    UI -> UI: Show error / retry state
+end
+@enduml
+
+@startuml Password_Recovery_Sequence
+actor "Người dùng" as User
+participant "UI" as UI
+participant "PasswordRecoveryViewModel" as RecoveryVM
+participant "OTPConfirmationViewModel" as OTPVM
+participant "CompletePasswordResetViewModel" as ResetVM
+participant "AuthRepository" as AuthRepository
+participant "API" as API
+
+User -> UI: Nhập email
+UI -> RecoveryVM: requestCode()
+RecoveryVM -> AuthRepository: requestPasswordReset(email)
+AuthRepository -> API: POST /password-resets
+API --> AuthRepository: 200 OK
+AuthRepository --> RecoveryVM: Success(Unit)
+RecoveryVM -> UI: isCodeRequested = true
+UI -> UI: Điều hướng OTP/{email}
+
+User -> UI: Nhập 6-digit OTP
+UI -> OTPVM: applyEmail(email)\nverify()
+OTPVM -> AuthRepository: verifyPasswordResetCode(email, otp)
+AuthRepository -> API: POST /password-resets/verify
+API --> AuthRepository: 200 OK(verified = true)
+AuthRepository --> OTPVM: Success(Unit)
+OTPVM -> UI: isVerified = true
+UI -> UI: Điều hướng CompletePasswordReset/{email}
+
+opt Resend OTP
+    UI -> OTPVM: resend()
+    OTPVM -> AuthRepository: requestPasswordReset(email)
+    AuthRepository -> API: POST /password-resets
+    API --> AuthRepository: 200 OK
+end
+
+User -> UI: Nhập mật khẩu mới
+UI -> ResetVM: applyEmail(email)\nsubmit()
+ResetVM -> AuthRepository: completePasswordReset(email, newPassword)
+AuthRepository -> API: POST /password-resets/complete
+API --> AuthRepository: 200 OK
+AuthRepository --> ResetVM: Success(Unit)
+ResetVM -> UI: successMessage
+UI -> UI: Điều hướng SignIn
+
+alt Validation/API lỗi
+    RecoveryVM --> UI: errorMessage
+    OTPVM --> UI: errorMessage
+    ResetVM --> UI: errorMessage
+end
+@enduml
+
+@startuml Capture_Publish_Sequence
+actor "Người dùng" as User
+participant "UI" as UI
+participant "HomepageAfterCapturingViewModel" as VM
+participant "PostUploadCoordinator" as Coord
+participant "FeedViewModel" as FeedVM
+participant "FeedRepository" as FeedRepository
+participant "API" as API
+participant "S3 Storage" as S3
+participant "Websocket" as Websocket
+
+User -> UI: Chụp/chọn media\nnhập caption/chọn audience
+UI -> VM: startOptimisticPostUpload(media, isPublic, selectedFriendIds)
+VM -> Coord: startUpload(media, caption, audience)
+Coord -> Coord: Tạo Optimistic Draft\npreparePostMediaForUpload()
+Coord --> FeedVM: uploads StateFlow updated
+FeedVM --> UI: Hiển thị Optimistic Draft
+
+Coord -> FeedRepository: initiatePostUpload(request)
+FeedRepository -> API: POST /posts/initiate
+API --> FeedRepository: 200 OK(postId, objectKey, uploadUrl)
+
+Coord -> FeedRepository: uploadPostBinary(uploadUrl, bytes)
+FeedRepository -> S3: PUT uploadUrl
+S3 --> FeedRepository: 200 OK
+
+Coord -> FeedRepository: finalizePostUpload(postId, objectKey)
+FeedRepository -> API: POST /posts/finalize
+API --> FeedRepository: 200 OK
+Coord --> FeedVM: uploadStatus = Processing
+
+API -> Websocket: POST_PROCESSED / POST_FAILED
+Websocket -> Coord: event(postId)
+
+alt POST_PROCESSED
+    Coord -> FeedRepository: getPost(postId)
+    FeedRepository -> API: GET /posts/{postId}
+    API --> FeedRepository: 200 OK(post)
+    Coord --> FeedVM: Replace draft with remote post
+    FeedVM --> UI: Render published post
+else POST_FAILED
+    Coord --> FeedVM: uploadStatus = Failed
+    FeedVM --> UI: Show upload error
+end
+@enduml
+
+@startuml Feed_Sequence
+actor "Người dùng" as User
+participant "UI" as UI
+participant "FeedViewModel / FeedBrowseViewModel" as FeedVM
+participant "UserRepository" as UserRepository
+participant "FriendRepository" as FriendRepository
+participant "FeedRepository" as FeedRepository
+participant "ConversationRepository" as ConversationRepository
+participant "API" as API
+
+User -> UI: Mở Feed
+UI -> FeedVM: refresh(resetPagination = true)
+FeedVM -> UserRepository: getMe()
+UserRepository -> API: GET /me
+FeedVM -> FriendRepository: getFriends()
+FriendRepository -> API: GET /friends
+FeedVM -> FeedRepository: getFeed(limit, cursor, authors, sort)
+FeedRepository -> API: GET /feed
+API --> FeedRepository: 200 OK(posts, next_cursor)
+FeedRepository --> FeedVM: Success(page)
+FeedVM --> UI: Render posts
+
+User -> UI: Xem bài viết
+UI -> FeedVM: registerPostView(postId)
+FeedVM -> FeedRepository: registerPostView(postId)
+FeedRepository -> API: POST /posts/{postId}/views
+
+User -> UI: Bày tỏ cảm xúc
+UI -> FeedVM: sendPostReaction(post, emoji, note)
+FeedVM -> FeedRepository: sendPostReaction(postId, emoji, note)
+FeedRepository -> API: POST /posts/{postId}/reactions
+
+opt Reply bài viết
+    UI -> FeedVM: sendPostReply(post, content)
+    FeedVM -> ConversationRepository: createConversation(authorId)
+    ConversationRepository -> API: POST /conversations
+    FeedVM -> ConversationRepository: sendMessage(conversationId, content, referencedPostId)
+    ConversationRepository -> API: POST /conversations/{conversationId}/messages
+end
+@enduml
+
+@startuml Chat_Sequence
+actor "Người dùng" as User
+participant "UI" as UI
+participant "ChatViewModel" as ChatVM
+participant "UserRepository" as UserRepository
+participant "ConversationRepository" as ConversationRepository
+participant "API" as API
+participant "Websocket" as Websocket
+
+User -> UI: Mở Chat
+UI -> ChatVM: loadConversation(chatId)
+ChatVM -> UserRepository: getMe()
+UserRepository -> API: GET /me
+ChatVM -> ConversationRepository: getConversation(chatId)
+ConversationRepository -> API: GET /conversations/{chatId}
+ChatVM -> ConversationRepository: getMessages(chatId, limit = 100)
+ConversationRepository -> API: GET /conversations/{chatId}/messages
+ChatVM -> ConversationRepository: markConversationRead(chatId)
+ConversationRepository -> API: POST /conversations/{chatId}/read
+ChatVM --> UI: Render messages
+
+User -> UI: Đang soạn thảo
+UI -> ChatVM: onMessageTextChanged()
+ChatVM -> Websocket: SEND_TYPING_STATE
+
+User -> UI: Gửi tin nhắn
+UI -> ChatVM: sendMessage(chatId, text)
+ChatVM --> UI: Add optimistic message
+opt draft conversation
+    ChatVM -> ConversationRepository: createConversation(targetUserId)
+    ConversationRepository -> API: POST /conversations
+end
+ChatVM -> ConversationRepository: sendMessage(chatId, text)
+ConversationRepository -> API: POST /conversations/{chatId}/messages
+API --> ConversationRepository: 201 Created(message)
+ConversationRepository --> ChatVM: Success(message)
+
+API -> Websocket: NEW_MESSAGE
+Websocket -> ChatVM: NewMessage event
+ChatVM --> UI: Confirm/append message
+@enduml
+
+@startuml Friend_Sequence
+actor "Người dùng" as User
+participant "UI" as UI
+participant "FriendManagementViewModel" as FriendVM
+participant "ConversationViewModel" as ConversationVM
+participant "FriendRepository" as FriendRepository
+participant "UserRepository" as UserRepository
+participant "API" as API
+participant "Websocket" as Websocket
+
+User -> UI: Gửi lời mời kết bạn
+UI -> FriendVM: sendFriendRequest(identifier)
+FriendVM -> FriendRepository: sendFriendRequest(identifier)
+FriendRepository -> API: POST /friend-requests
+API --> FriendRepository: 201 Created
+FriendRepository --> FriendVM: Success
+FriendVM --> UI: Hiển thị "Friend request sent"
+API -> Websocket: NEW_FRIEND_REQUEST
+Websocket -> ConversationVM: Refresh friend requests
+
+User -> UI: Chấp nhận lời mời
+UI -> ConversationVM: acceptFriendRequest(requestId)
+ConversationVM --> UI: Optimistic remove request
+ConversationVM -> FriendRepository: acceptFriendRequest(requestId)
+FriendRepository -> API: PATCH /friend-requests/{requestId}
+API --> FriendRepository: 200 OK
+ConversationVM -> FriendRepository: getFriendRequests()
+ConversationVM -> API: GET /conversations
+ConversationVM --> UI: Refresh requests/conversations
+API -> Websocket: FRIEND_REQUEST_ACCEPTED
+
+opt Unfriend / Block / Nickname
+    UI -> FriendVM: unfriend() / blockFriend() / setNickname()
+    FriendVM -> FriendRepository: DELETE /friendships/{friendId}\nPOST/PATCH/DELETE /nicknames/{targetUserId}
+    FriendVM -> UserRepository: POST /users/{targetId}/block
+end
+@enduml
+
+@startuml Profile_Sequence
+actor "Người dùng" as User
+participant "UI" as UI
+participant "ProfileViewModel" as ProfileVM
+participant "UserRepository" as UserRepository
+participant "AuthRepository" as AuthRepository
+participant "API" as API
+
+User -> UI: Chỉnh sửa profile
+UI -> ProfileVM: updateDisplayName()/updateEmail()/updateAvatar()
+ProfileVM -> UserRepository: updateProfile(fields, avatar?)
+UserRepository -> API: PATCH /users/me
+API --> UserRepository: 200 OK(updated user)
+UserRepository --> ProfileVM: Success(user)
+ProfileVM --> UI: Cập nhật profile
+
+User -> UI: Đăng xuất
+UI -> ProfileVM: signOut()
+ProfileVM -> AuthRepository: signOut()
+AuthRepository -> API: POST /signout
+API --> AuthRepository: 200 OK
+AuthRepository -> AuthRepository: clear device registration\nclear session\nclear recent emojis
+AuthRepository --> ProfileVM: Success
+ProfileVM --> UI: Navigate Welcome
+@enduml
+
+@startuml DeepLink_Sequence
+actor "Người dùng" as User
+participant "Android OS" as OS
+participant "UI" as UI
+participant "FriendInvitePreviewViewModel" as InviteVM
+participant "UserRepository" as UserRepository
+participant "FriendRepository" as FriendRepository
+participant "API" as API
+
+User -> OS: Mở https://solari.adnope.io.vn/u/{username}
+OS -> UI: ACTION_VIEW Intent
+UI -> UI: Extract username
+
+alt authenticated
+    UI -> InviteVM: show(username)
+    InviteVM -> UserRepository: getMe()
+    UserRepository -> API: GET /me
+    InviteVM -> FriendRepository: getFriends()
+    FriendRepository -> API: GET /friends
+    InviteVM -> UserRepository: getBlockedUsers()
+    UserRepository -> API: GET /users/me/blocked
+    InviteVM -> FriendRepository: getFriendRequests()
+    FriendRepository -> API: GET /friend-requests
+
+    opt unknown relationship
+        InviteVM -> UserRepository: getPublicProfile(username)
+        UserRepository -> API: GET /users/public/{username}
+    end
+
+    InviteVM --> UI: Show preview dialog
+    User -> UI: Chọn action
+    UI -> InviteVM: send / cancel / unfriend / unblock
+    InviteVM -> FriendRepository: POST /friend-requests\nDELETE /friend-requests/{id}\nDELETE /friendships/{friendId}
+    InviteVM -> UserRepository: DELETE /users/{targetId}/block
+else not authenticated
+    UI -> UI: Consume link, preview not shown
+end
+@enduml
+
+@startuml Push_Sequence
+participant "UI" as UI
+participant "PushNotificationCoordinator" as PushCoord
+participant "FirebaseMessaging" as FCM
+participant "SolariFirebaseMessagingService" as Service
+participant "UserRepository" as UserRepository
+participant "API" as API
+participant "Widget" as Widget
+
+opt Sau khi đăng nhập và được cấp quyền notification
+    UI -> PushCoord: preparePushToken()
+    PushCoord -> FCM: get token
+    FCM --> PushCoord: token
+    UI -> PushCoord: registerStoredDeviceIfAuthenticated()
+    PushCoord -> UserRepository: registerDevice(token, "android")
+    UserRepository -> API: POST /users/me/devices
+end
+
+FCM -> Service: onNewToken(token)
+Service -> PushCoord: onNewToken(token)
+PushCoord -> UserRepository: registerDevice(token, "android")
+UserRepository -> API: POST /users/me/devices
+
+API -> FCM: data push(type = NEW_POST_PUBLISHED)
+FCM -> Service: onMessageReceived(data)
+alt type == NEW_POST_PUBLISHED
+    Service -> Widget: ACTION_APPWIDGET_UPDATE
+else other type
+    Service -> Service: Ignore
+end
+@enduml
+
+@startuml Preferences_Sequence
+actor "Người dùng" as User
+actor "Android OS" as OS
+participant "UI" as UI
+participant "SettingsViewModel" as SettingsVM
+participant "HomepageBeforeCapturingViewModel" as CameraVM
+participant "UserPreferencesStore" as PrefStore
+database "DataStore" as DataStore
+participant "Google" as Google
+
+User -> UI: Đổi theme / dark mode
+UI -> SettingsVM: setTheme() / toggleDarkMode()
+SettingsVM -> PrefStore: updateTheme() / updateDarkMode()
+PrefStore -> DataStore: Persist preferences
+DataStore --> PrefStore: userPreferencesFlow
+PrefStore --> SettingsVM: preferences
+SettingsVM --> UI: Apply SolariTheme
+
+User -> UI: Đổi flash / timer camera
+UI -> CameraVM: toggleFlash() / rotateTimer()
+CameraVM -> PrefStore: updateFlashEnabled() / updateTimerValue()
+PrefStore -> DataStore: Persist preferences
+DataStore --> PrefStore: userPreferencesFlow
+PrefStore --> CameraVM: preferences
+CameraVM --> UI: Update camera controls
+
+OS -> UI: Network callback
+UI -> Google: GET https://www.google.com/generate_204
+alt response != 204
+    UI -> UI: Show "No internet connection. Reconnecting..."
+    loop until response == 204
+        UI -> Google: GET https://www.google.com/generate_204
+    end
+    UI -> UI: Show "Reconnected successfully"
+else response == 204
+    UI -> UI: No reconnect banner
+end
+@enduml

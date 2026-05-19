@@ -1,0 +1,136 @@
+\documentclass[a4paper,13pt]{report}
+\usepackage[utf8]{vietnam}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage[font=small]{caption}
+\usepackage{adjustbox}
+\usepackage{booktabs}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=3cm]{geometry}
+\usepackage{titlesec}
+\usepackage{scrextend}
+\usepackage{url}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{makecell}
+\usepackage[sort&compress]{natbib}
+\usepackage{tocloft,calc}
+\usepackage{xurl}
+\usetikzlibrary{calc,positioning}
+
+\def\changemargin#1#2{\list{}{\rightmargin#2\leftmargin#1}\item[]}
+\let\endchangemargin=\endlist
+
+\changefontsizes{13pt}
+\makeatletter
+\def\l@figure{\@dottedtocline{1}{1em}{2.2em}}
+\def\l@table{\@dottedtocline{1}{1em}{2.2em}}
+\makeatother
+
+\titleformat{\chapter}[display]
+{\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{0pt}{\LARGE}
+\titlespacing*{\chapter}{0cm}{-\topskip}{0pt}[0pt]
+\renewcommand{\baselinestretch}{1.2}
+\renewcommand{\cftchappresnum}{Chương }
+\AtBeginDocument{\addtolength\cftchapnumwidth{\widthof{\bfseries Chương }}}
+\setlength{\parskip}{0.2em}
+\setlength{\parindent}{0pt}
+
+\title{RobustSAM: Phân vùng hình ảnh bền vững trên ảnh biến dạng}
+\author{Nhóm 7 - Lớp INT3412E 1}
+
+\begin{document}
+
+\pagenumbering{gobble}
+\begin{center}
+    \begin{tikzpicture}[overlay,remember picture]
+        \draw [line width=3pt]
+            ($ (current page.north west) + (25mm,-25mm) $)
+            rectangle
+            ($ (current page.south east) + (-15mm,25mm) $);
+        \draw [line width=1pt]
+            ($ (current page.north west) + (26.5mm,-26.5mm) $)
+            rectangle
+            ($ (current page.south east) + (-16.5mm,26.5mm) $);
+    \end{tikzpicture}
+    \\[1mm]
+    \textbf{ĐẠI HỌC QUỐC GIA HÀ NỘI\\TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}\\[1cm]
+    \includegraphics[width=0.2\linewidth]{assets/uet}\\[0.5cm]
+
+    {\large \textbf{BÁO CÁO BÀI TẬP LỚN\\ HỌC PHẦN THỊ GIÁC MÁY}}\\[2cm]
+    {\huge \textbf{ROBUST-SAM}}\\[0.5cm]
+    {\large \textbf{Phân vùng mọi đối tượng một cách bền vững trên hình ảnh bị biến dạng}}\\[3cm]
+    
+    \hfill
+    \begin{minipage}{0.75\textwidth}
+    \normalsize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{ll}
+        Học phần:       & Thị giác máy \\
+        Lớp học phần:   & INT3412E 1 \\
+        Giảng viên:     & PGS. TS. Lê Thanh Hà \\
+        Sinh viên:      & Nguyễn Tư Đức - 23021534 \\[-3mm]
+                        & Phạm Trung Hiếu - 23021554 \\[-3mm]
+                        & Vũ Thùy Linh - 23021612 \\
+    \end{tabular}
+    \end{minipage}\par
+    
+    \vspace{3cm}
+    \textbf{HÀ NỘI - 2026}
+\end{center}
+
+\newpage\cleardoublepage
+
+\chapter*{Lời cảm ơn}
+\addcontentsline{toc}{chapter}{Lời cảm ơn}
+Chúng em xin gửi lời cảm ơn chân thành tới PGS. TS. Lê Thanh Hà đã tận tình hướng dẫn và truyền đạt những kiến thức quý báu trong suốt học phần Thị giác máy. Những bài giảng và định hướng của thầy đã giúp chúng em có nền tảng vững chắc để thực hiện dự án tái hiện và mở rộng mô hình RobustSAM này.
+
+\newpage\cleardoublepage
+
+\pagenumbering{roman}
+\chapter*{Tóm tắt}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+Báo cáo này trình bày quá trình tái hiện và đánh giá mô hình RobustSAM (Robust Segment Anything Model), một cải tiến của mô hình SAM nhằm giải quyết bài toán phân vùng hình ảnh trong điều kiện chất lượng thấp (mờ, nhiễu, sương mù, thiếu sáng). Chúng em đã thực hiện thiết lập môi trường, chạy thử nghiệm trên các tập dữ liệu do tác giả cung cấp và mở rộng đánh giá trên tập dữ liệu y tế Kvasir-SEG. Kết quả cho thấy RobustSAM duy trì được khả năng tổng quát hóa mạnh mẽ của SAM đồng thời cải thiện đáng kể độ chính xác trên các ảnh bị biến dạng.
+
+\newpage\cleardoublepage
+
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+
+\pagenumbering{arabic}
+
+\chapter{Đặt vấn đề}
+\label{ch:introduction}
+\input{sections/intro_placeholder.tex}
+
+\chapter{Tổng quan về SAM và RobustSAM}
+\label{ch:overview}
+\input{sections/overview_placeholder.tex}
+
+\chapter{Kiến trúc mô hình}
+\label{ch:architecture}
+\input{sections/architecture_placeholder.tex}
+
+\input{tex/section4.tex}
+\input{tex/section5.tex}
+\input{tex/section6.tex}
+
+\chapter{Kết luận}
+\label{ch:conclusion}
+Dự án đã thành công trong việc tái hiện các kết quả chính của RobustSAM và chứng minh được khả năng ứng dụng của mô hình trong các lĩnh vực chuyên biệt như y tế. Hướng phát triển tương lai bao gồm việc tối ưu hóa tốc độ thực thi và thử nghiệm các kiến trúc backbone nhẹ hơn.
+
+\begin{thebibliography}{99}
+\bibitem{robustsam} Wei-Ting Chen et al. "RobustSAM: Segment Anything Robustly on Degraded Images", CVPR 2024.
+\bibitem{sam} Alexander Kirillov et al. "Segment Anything", arXiv 2023.
+\end{thebibliography}
+
+\end{document}

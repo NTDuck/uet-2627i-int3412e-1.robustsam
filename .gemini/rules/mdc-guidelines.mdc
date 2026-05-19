@@ -1,0 +1,11 @@
+---
+description: Guidelines for creating and managing MDC rules within the project.
+globs: .gemini/rules/*.mdc
+---
+
+# MDC Rule Management
+
+- All new MDC rules MUST be created as separate files in the `.gemini/rules/` directory.
+- Rules should be used and updated as technical requirements for the project.
+- Each rule should focus on a specific technical topic or constraint.
+- When receiving new prompts, always check and adhere to the rules defined in this directory.

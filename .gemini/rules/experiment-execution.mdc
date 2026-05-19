@@ -1,0 +1,12 @@
+---
+description: Guidelines for executing experiments and recording results for RobustSAM.
+globs: .gemini/specs/05-experimental-results.md, .gemini/specs/06-contribution-and-extension.md
+---
+
+# Experiment Execution Guidelines
+
+- **Reproducibility:** Log all hyperparameters, random seeds, and environment details for every run.
+- **Metrics:** Always report IoU, Dice, PA, and AP (if applicable). Use consistent evaluation scripts.
+- **Data Logging:** Save qualitative results (segmentation masks) in a structured format (e.g., `results/visualizations/`).
+- **Comparison:** Always include a baseline (standard SAM) comparison when evaluating RobustSAM on new settings.
+- **Incremental Updates:** Update the corresponding [SPECS] file in `.gemini/specs/` after each successful experiment.

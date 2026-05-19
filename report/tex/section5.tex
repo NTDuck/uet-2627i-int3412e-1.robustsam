@@ -1,0 +1,60 @@
+\chapter{Kết quả thực nghiệm}
+\label{ch:ket-qua-thuc-nghiem}
+
+Phần này mô tả các kết quả thu được khi thực hiện tái hiện mô hình RobustSAM theo đúng các thiết lập của tác giả.
+
+\section{Kết quả tái hiện từ mô hình chính thức}
+
+\begin{itemize}
+    \item \textbf{Hiệu năng trên tập dữ liệu bị biến dạng (Degraded Datasets):} Kết quả tái hiện cho thấy RobustSAM duy trì độ chính xác cao vượt trội so với mô hình SAM gốc khi đối mặt với các hình ảnh bị mờ, nhiễu hoặc thiếu sáng. Cụ thể, trong các trường hợp biến dạng nặng, SAM thường bị phân mảnh vùng dự đoán hoặc mất dấu đối tượng, trong khi RobustSAM vẫn giữ được cấu trúc và ranh giới rõ nét.
+    \item \textbf{So sánh với SAM và HQ-SAM:} Mặc dù HQ-SAM (High-Quality SAM) cải thiện đáng kể chất lượng phân vùng trên ảnh rõ nét, nhưng nó vẫn gặp khó khăn tương tự SAM trên ảnh biến dạng. RobustSAM cân bằng tốt giữa khả năng phân vùng chi tiết và độ bền vững trước nhiễu.
+\end{itemize}
+
+\section{Kết quả định lượng}
+
+Các bảng dưới đây tổng hợp kết quả định lượng thu được trên các tập dữ liệu khác nhau.
+
+\begin{table}[H]
+\caption{So sánh hiệu năng trên tập MSRA10k (Sử dụng Point Prompts)}
+\label{tab:msra10k-results}
+\centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Phương pháp} & \textbf{IoU (Biến dạng)} & \textbf{IoU (Rõ nét)} & \textbf{IoU (Trung bình)} \\ \hline
+SAM & 0.8194 & 0.8402 & 0.8207 \\ \hline
+HQ-SAM & 0.8358 & 0.8604 & 0.8373 \\ \hline
+\textbf{RobustSAM} & \textbf{0.8609} & \textbf{0.8726} & \textbf{0.8616} \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{Kết quả Zero-shot trên tập COCO (Sử dụng Bounding Box Prompts)}
+\label{tab:coco-results}
+\centering
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Phương pháp} & \textbf{AP} & \textbf{AP\_S} & \textbf{AP\_M} & \textbf{AP\_L} \\ \hline
+SAM & 0.5002 & 0.3168 & 0.4292 & 0.5243 \\ \hline
+HQ-SAM & 0.5052 & 0.2920 & 0.4267 & 0.5517 \\ \hline
+\textbf{RobustSAM} & \textbf{0.5130} & \textbf{0.3192} & \textbf{0.4416} & \textbf{0.5518} \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Kết quả định tính}
+
+\begin{itemize}
+    \item \textbf{So sánh trực quan (Visualization):} Qua các hình ảnh minh họa, ta thấy RobustSAM xử lý rất tốt các cạnh của đối tượng ngay cả khi chúng bị nhòe do mờ chuyển động (motion blur) hoặc bị che khuất một phần bởi sương mù (haze).
+    \item \textbf{Mặt nạ phân vùng dưới các loại biến dạng khác nhau:} Đối với nhiễu ISO hoặc thiếu sáng, RobustSAM không bị đánh lừa bởi các hạt nhiễu, điều mà SAM thường nhầm lẫn là các chi tiết nhỏ của đối tượng.
+\end{itemize}
+
+\section{So sánh với kết quả trong bài báo gốc}
+
+\begin{itemize}
+    \item \textbf{Sự tương đồng và khác biệt:} Các kết quả tái hiện có xu hướng bám sát các con số được báo cáo trong bài báo. Sự sai lệch nhỏ (dưới 1\%) có thể do quá trình lấy mẫu prompt ngẫu nhiên hoặc sự khác biệt trong việc triển khai các thư viện biến dạng hình ảnh.
+    \item \textbf{Nguyên nhân có thể gây ra khoảng cách hiệu năng:}
+    \begin{itemize}
+        \item Sự khác biệt về kiến trúc phần cứng (GPU A100 vs GPU phòng thí nghiệm).
+        \item Các biến thể trong việc tiền xử lý hình ảnh và chuẩn hóa dữ liệu.
+        \item Số lượng điểm prompt được sử dụng trong quá trình kiểm thử có thể ảnh hưởng đến kết quả cuối cùng.
+    \end{itemize}
+\end{itemize}

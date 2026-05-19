@@ -1,0 +1,55 @@
+@startuml Solari_Use_Case
+left to right direction
+actor "Người dùng" as User
+
+package "Xác thực & Tài khoản" {
+  usecase "Đăng ký" as UC1
+  usecase "Đăng nhập" as UC2
+  usecase "Đăng nhập bằng Google" as UC3
+  usecase "Khôi phục mật khẩu" as UC4
+  usecase "Đăng xuất" as UC5
+  usecase "Quản lý hồ sơ" as UC6
+  usecase "Xóa tài khoản" as UC7
+}
+
+package "Nội dung & Tương tác" {
+  usecase "Chụp/Tải ảnh" as UC8
+  usecase "Đăng bài viết" as UC9
+  usecase "Xem bảng tin" as UC10
+  usecase "Bày tỏ cảm xúc" as UC11
+  usecase "Bình luận (Phản hồi qua Chat)" as UC12
+  usecase "Xóa bài viết" as UC13
+}
+
+package "Kết nối & Trò chuyện" {
+  usecase "Tìm kiếm người dùng" as UC14
+  usecase "Quản lý bạn bè" as UC15
+  usecase "Trò chuyện thời gian thực" as UC16
+  usecase "Xử lý Deep Link" as UC17
+}
+
+package "Hệ thống" {
+  usecase "Nhận thông báo đẩy" as UC18
+  usecase "Cấu hình ứng dụng" as UC19
+}
+
+User --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+User --> UC7
+User --> UC8
+User --> UC9
+User --> UC10
+User --> UC11
+User --> UC12
+User --> UC13
+User --> UC14
+User --> UC15
+User --> UC16
+User --> UC17
+User --> UC18
+User --> UC19
+@enduml
