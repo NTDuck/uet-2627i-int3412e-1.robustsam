@@ -95,7 +95,7 @@ Chúng em xin gửi lời cảm ơn chân thành tới PGS. TS. Lê Thanh Hà đ
 \pagenumbering{roman}
 \chapter*{Tóm tắt}
 \addcontentsline{toc}{chapter}{Tóm tắt}
-Báo cáo này trình bày quá trình tái hiện và đánh giá mô hình RobustSAM (Robust Segment Anything Model), một cải tiến của mô hình SAM nhằm giải quyết bài toán phân vùng hình ảnh trong điều kiện chất lượng thấp (mờ, nhiễu, sương mù, thiếu sáng). Chúng em đã thực hiện thiết lập môi trường, chạy thử nghiệm trên các tập dữ liệu do tác giả cung cấp và mở rộng đánh giá trên tập dữ liệu y tế Kvasir-SEG. Kết quả cho thấy RobustSAM duy trì được khả năng tổng quát hóa mạnh mẽ của SAM đồng thời cải thiện đáng kể độ chính xác trên các ảnh bị biến dạng.
+Báo cáo này trình bày quá trình tái hiện và đánh giá mô hình RobustSAM (Robust Segment Anything Model), một cải tiến của mô hình SAM nhằm giải quyết bài toán phân vùng hình ảnh trong điều kiện chất lượng thấp (mờ, nhiễu, sương mù, thiếu sáng). Chúng em đã thực hiện thiết lập môi trường, chạy thử nghiệm trên các tập dữ liệu do tác giả cung cấp và mở rộng đánh giá trên tập dữ liệu y tế \texttt{Kvasir-SEG}. Kết quả cho thấy RobustSAM duy trì được khả năng tổng quát hóa mạnh mẽ của SAM đồng thời cải thiện đáng kể độ chính xác trên các ảnh bị biến dạng.
 
 \newpage\cleardoublepage
 
@@ -133,9 +133,11 @@ Báo cáo này trình bày quá trình tái hiện và đánh giá mô hình Rob
 \chapter{Kết luận}
 \label{ch:conclusion}
 
+\input{tex/appendix.tex}
+
 \begin{thebibliography}{99}
-\bibitem{robustsam} Wei-Ting Chen et al. "RobustSAM: Segment Anything Robustly on Degraded Images", CVPR 2024.
-\bibitem{sam} Alexander Kirillov et al. "Segment Anything", arXiv 2023.
+\bibitem{robustsam} Wei-Ting Chen et al. "RobustSAM: Segment Anything Robustly on Degraded Images", \texttt{CVPR 2024}.
+\bibitem{sam} Alexander Kirillov et al. "Segment Anything", \texttt{arXiv 2023}.
 \end{thebibliography}
 
 \end{document}

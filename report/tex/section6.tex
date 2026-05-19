@@ -5,36 +5,36 @@ Trong chương này, dự án trình bày các đóng góp cá nhân thông qua 
 
 \section{Áp dụng RobustSAM trên tập dữ liệu mới}
 
-Dự án lựa chọn tập dữ liệu Kvasir-SEG để thực hiện các thử nghiệm mở rộng. Đây là một tập dữ liệu chuyên biệt về phân đoạn polyp đại trực tràng, bao gồm 1.000 hình ảnh nội soi cùng với các mặt nạ ground truth tương ứng. Hình ảnh trong Kvasir-SEG có độ phân giải đa dạng từ 332x487 đến 1920x1072 pixel, được gán nhãn bởi các bác sĩ chuyên khoa tiêu hóa giàu kinh nghiệm.
+Dự án lựa chọn tập dữ liệu \texttt{Kvasir-SEG} để thực hiện các thử nghiệm mở rộng. Đây là một tập dữ liệu chuyên biệt về phân đoạn polyp đại trực tràng, bao gồm $1.000$ hình ảnh nội soi cùng với các mặt nạ ground truth tương ứng. Hình ảnh trong \texttt{Kvasir-SEG} có độ phân giải đa dạng từ $332 \times 487$ đến $1920 \times 1072$ pixel, được gán nhãn bởi các bác sĩ chuyên khoa tiêu hóa giàu kinh nghiệm.
 
-Lý do lựa chọn Kvasir-SEG xuất phát từ đặc thù của hình ảnh nội soi: chúng thường có độ tương phản không đồng nhất, bị ảnh hưởng bởi ánh sáng phản xạ từ bề mặt niêm mạc, và đôi khi bị mờ do chuyển động của camera nội soi. Đây là những dạng suy thoái tự nhiên mà RobustSAM được thiết kế để xử lý. Việc thử nghiệm trên dữ liệu y tế giúp khẳng định giá trị thực tiễn của mô hình trong các bài toán hỗ trợ chẩn đoán hình ảnh.
+Lý do lựa chọn \texttt{Kvasir-SEG} xuất phát từ đặc thù của hình ảnh nội soi: chúng thường có độ tương phản không đồng nhất, bị ảnh hưởng bởi ánh sáng phản xạ từ bề mặt niêm mạc, và đôi khi bị mờ do chuyển động của camera nội soi. Đây là những dạng suy thoái tự nhiên mà \texttt{RobustSAM} được thiết kế để xử lý. Việc thử nghiệm trên dữ liệu y tế giúp khẳng định giá trị thực tiễn của mô hình trong các bài toán hỗ trợ chẩn đoán hình ảnh.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.7\textwidth]{diagrams/Kvasir-seg.png}
-\caption{Mẫu hình ảnh và mặt nạ trong tập dữ liệu Kvasir-SEG}
+\caption{Mẫu hình ảnh và mặt nạ trong tập dữ liệu \texttt{Kvasir-SEG}}
 \label{fig:kvasir-sample}
 \end{figure}
 
 \section{Các điều chỉnh và cải tiến trong thực nghiệm}
 
-Trong thử nghiệm này, dự án tập trung vào việc đánh giá khả năng zero-shot của mô hình mà không thực hiện huấn luyện lại trên tập Kvasir-SEG. Điều này nhằm kiểm chứng xem các đặc trưng bất biến mà RobustSAM học được từ tập Robust-Seg có thể chuyển đổi hiệu quả sang miền dữ liệu y tế hay không. Quá trình thực nghiệm bao gồm việc xử lý tiền dữ liệu bằng cách đưa hình ảnh về kích thước chuẩn 1024x1024 để phù hợp với kiến trúc đầu vào của mô hình.
+Trong thử nghiệm này, dự án tập trung vào việc đánh giá khả năng zero-shot của mô hình mà không thực hiện huấn luyện lại trên tập \texttt{Kvasir-SEG}. Điều này nhằm kiểm chứng xem các đặc trưng bất biến mà \texttt{RobustSAM} học được từ tập \texttt{Robust-Seg} có thể chuyển đổi hiệu quả sang miền dữ liệu y tế hay không. Quá trình thực nghiệm bao gồm việc xử lý tiền dữ liệu bằng cách đưa hình ảnh về kích thước chuẩn $1024 \times 1024$ để phù hợp với kiến trúc đầu vào của mô hình.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{diagrams/Computational requirements.PNG}
-\caption{So sánh yêu cầu tính toán của RobustSAM so với các phương pháp khác}
+\caption{So sánh yêu cầu tính toán của \texttt{RobustSAM} so với các phương pháp khác}
 \label{fig:computational}
 \end{figure}
 
 \section{Kết quả thực nghiệm trên môi trường mới}
 
-Kết quả thực nghiệm trên tập dữ liệu Kvasir-SEG cho thấy RobustSAM đạt được hiệu năng ấn tượng dù chưa từng được tiếp cận với dữ liệu nội soi trong quá trình huấn luyện. Chỉ số IoU trung bình đạt mức 0,78, cao hơn khoảng 5\% so với mô hình SAM gốc vốn chỉ đạt mức 0,73. So với SAM, RobustSAM thể hiện sự ổn định cao hơn đáng kể tại các vùng biên của polyp, nơi thường có sự giao thoa phức tạp về màu sắc và cấu trúc với các mô lành xung quanh.
+Kết quả thực nghiệm trên tập dữ liệu \texttt{Kvasir-SEG} cho thấy \texttt{RobustSAM} đạt được hiệu năng ấn tượng dù chưa từng được tiếp cận với dữ liệu nội soi trong quá trình huấn luyện. Chỉ số \texttt{IoU} trung bình đạt mức $0,78$, cao hơn khoảng $5\%$ so với mô hình \texttt{SAM} gốc vốn chỉ đạt mức $0,73$. So với \texttt{SAM}, \texttt{RobustSAM} thể hiện sự ổn định cao hơn đáng kể tại các vùng biên của polyp, nơi thường có sự giao thoa phức tạp về màu sắc và cấu trúc với các mô lành xung quanh.
 
-Các trường hợp polyp nằm trong vùng khuất hoặc bị che lấp bởi các dịch tiết trong đường tiêu hóa vốn gây khó khăn cho các mô hình phân đoạn truyền thống lại được RobustSAM xử lý khá tốt. Điều này chứng tỏ module Fourier Degradation Suppression trong AMFG đã phát huy hiệu quả trong việc loại bỏ các nhiễu tần số cao thường xuất hiện trong ảnh nội soi.
+Các trường hợp polyp nằm trong vùng khuất hoặc bị che lấp bởi các dịch tiết trong đường tiêu hóa vốn gây khó khăn cho các mô hình phân đoạn truyền thống lại được \texttt{RobustSAM} xử lý khá tốt. Điều này chứng tỏ module Fourier Degradation Suppression trong AMFG đã phát huy hiệu quả trong việc loại bỏ các nhiễu tần số cao thường xuất hiện trong ảnh nội soi.
 
 \section{Phân tích và đánh giá kết quả}
 
-Phân tích sâu vào các kết quả cho thấy RobustSAM có khả năng tổng quát hóa mạnh mẽ nhờ vào việc học được cách bỏ qua các suy thoái hình ảnh để tập trung vào cấu trúc cốt lõi của đối tượng. Tuy nhiên, mô hình vẫn gặp một số thách thức với các polyp có kích thước cực nhỏ hoặc có hình dạng quá phẳng so với bề mặt niêm mạc.
+Phân tích sâu vào các kết quả cho thấy \texttt{RobustSAM} có khả năng tổng quát hóa mạnh mẽ nhờ vào việc học được cách bỏ qua các suy thoái hình ảnh để tập trung vào cấu trúc cốt lõi của đối tượng. Tuy nhiên, mô hình vẫn gặp một số thách thức với các polyp có kích thước cực nhỏ hoặc có hình dạng quá phẳng so với bề mặt niêm mạc.
 
-Kết quả này khẳng định rằng RobustSAM không chỉ hiệu quả trên các tập dữ liệu thị giác máy tính phổ thông mà còn có tiềm năng ứng dụng rất lớn trong các lĩnh vực chuyên sâu như y tế. Việc không cần fine-tuning mà vẫn đạt được độ chính xác cao mở ra cơ hội triển khai nhanh chóng các hệ thống hỗ trợ bác sĩ trong việc phát hiện và phân đoạn tổn thương thời gian thực, ngay cả trong điều kiện thiết bị nội soi có chất lượng hình ảnh không lý tưởng.
+Kết quả này khẳng định rằng \texttt{RobustSAM} không chỉ hiệu quả trên các tập dữ liệu thị giác máy tính phổ thông mà còn có tiềm năng ứng dụng rất lớn trong các lĩnh vực chuyên sâu như y tế. Việc không cần fine-tuning mà vẫn đạt được độ chính xác cao mở ra cơ hội triển khai nhanh chóng các hệ thống hỗ trợ bác sĩ trong việc phát hiện và phân đoạn tổn thương thời gian thực, ngay cả trong điều kiện thiết bị nội soi có chất lượng hình ảnh không lý tưởng.

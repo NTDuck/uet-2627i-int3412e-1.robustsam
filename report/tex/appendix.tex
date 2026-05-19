@@ -1,0 +1,61 @@
+\chapter*{Phụ lục}
+\label{ch:appendix}
+\addcontentsline{toc}{chapter}{Phụ lục}
+
+\section*{A. Chi tiết cài đặt và các lệnh thực thi}
+
+Để hỗ trợ quá trình tái hiện kết quả, chúng em cung cấp các lệnh thực thi chi tiết đã được sử dụng trong môi trường \texttt{Conda}:
+
+\begin{enumerate}
+    \item \textbf{Thiết lập môi trường:}
+    \begin{verbatim}
+    conda create --name robustsam python=3.10 -y
+    conda activate robustsam
+    pip install torch torchvision torchaudio
+    pip install -r requirements.txt
+    \end{verbatim}
+
+    \item \textbf{Lệnh huấn luyện phân tán (DDP):}
+    \begin{verbatim}
+    python -m torch.distributed.launch train_ddp.py \
+           --multiprocessing-distributed \
+           --exp_name robust_test \
+           --model_size l
+    \end{verbatim}
+
+    \item \textbf{Lệnh đánh giá với box prompt:}
+    \begin{verbatim}
+    python eval.py --bbox --model_size l
+    \end{verbatim}
+\end{enumerate}
+
+\section*{B. Danh sách các loại suy thoái trong Robust-Seg}
+
+Mô hình \texttt{RobustSAM} được huấn luyện để chống lại $15$ loại suy thoái hình ảnh khác nhau, bao gồm:
+\begin{itemize}
+    \item \textbf{Nhóm thời tiết:} Tuyết (\textit{snow}), Sương mù (\textit{fog}), Mưa (\textit{rain}).
+    \item \textbf{Nhóm nhiễu:} Nhiễu Gauss (\textit{gauss\_noise}), Nhiễu ISO (\textit{ISO\_noise}), Nhiễu xung (\textit{impulse\_noise}).
+    \item \textbf{Nhóm mờ:} Mờ do lấy mẫu lại (\textit{resampling\_blur}), Mờ chuyển động (\textit{motion\_blur}), Mờ do zoom (\textit{zoom\_blur}), Mờ kính mờ (\textit{frosted\_glass\_blur}).
+    \item \textbf{Nhóm biến đổi quang học:} Độ sáng (\textit{brightness}), Độ tương phản (\textit{contrast}), Độ bão hòa màu (\textit{color\_jitter}), Nén ảnh (\textit{compression}), Biến đổi đàn hồi (\textit{elastic\_transform}).
+\end{itemize}
+
+\section*{C. Kết quả trực quan hóa bổ sung}
+
+Dưới đây là một số ví dụ bổ sung về kết quả phân đoạn của \texttt{RobustSAM} trên các loại suy thoái khác nhau sử dụng gợi ý dạng khung (\textit{box prompts}):
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{cc}
+\includegraphics[width=0.45\textwidth]{diagrams/blur_box.jpg} & \includegraphics[width=0.45\textwidth]{diagrams/haze_box.jpg} \\
+(a) Ảnh bị mờ (\textit{Blur}) & (b) Ảnh bị sương mù (\textit{Haze}) \\
+\includegraphics[width=0.45\textwidth]{diagrams/lowlight_box.jpg} & \includegraphics[width=0.45\textwidth]{diagrams/rain_box.jpg} \\
+(c) Ảnh thiếu sáng (\textit{Low-light}) & (d) Ảnh bị mưa (\textit{Rain}) \\
+\end{tabular}
+\caption{Kết quả phân đoạn chi tiết của \texttt{RobustSAM} trên các biến dạng cụ thể}
+\label{fig:appendix-qualitative}
+\end{figure}
+
+\section*{D. Nhật ký huấn luyện (Tóm tắt)}
+
+Trong quá trình huấn luyện $20$ epoch, hàm mất mát tổng hợp ($Total\_Loss$) giảm dần từ mức $2,45$ xuống còn $0,82$. Chỉ số \texttt{mIoU} trên tập kiểm thử tăng trưởng ổn định sau mỗi epoch, đạt mức bão hòa từ epoch thứ $15$.
+

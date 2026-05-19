@@ -1,0 +1,11 @@
+---
+description: Guidelines for formatting scientific notations, math, and code within the report.
+globs: report/**/*.tex, report/**/*.md
+---
+
+# Math and Code Formatting Guidelines
+
+- **Scientific Notations:** Always wrap scientific notations and numbers in math mode. For example, use `$1e-4$` or `$1 \times 10^{-4}$` instead of raw text `1e-4`.
+- **Variables and Parameters:** Technical parameters and variables (e.g., learning rate, weight decay, batch size) should be in math mode when mentioned in text (e.g., `$LR$`, `$batch\_size$`).
+- **Code Snippets:** Use `\path{...}` or `\texttt{...}` for file paths, library names, and inline code snippets (e.g., `\path{train_ddp.py}`, `\texttt{PyTorch}`).
+- **Metric Values:** Decimal values for metrics (e.g., IoU, Dice) should be in math mode for consistency (e.g., `$0,8616$`). Note: Use a comma as the decimal separator for Vietnamese academic style if required by local convention, or stick to dots if consistent with the template.
